@@ -551,6 +551,32 @@ vows.describe('prompt').addBatch({
     "the get() method": {
       "with a simple string prompt": {
         "that is a property name in prompt.properties": {
+          "with a pattern and a warning": {
+            topic: function () {
+              var that = this,
+                  schema = { name: 'digits', pattern: /^\d+$/, warning: 'digits only' };
+
+              prompt.get(schema, function (err, result) {
+                that.callback(err, result, schema);
+              });
+              helpers.stdin.writeNextTick('123\n');
+            },
+            "should keep the pattern": function (err, result, schema) {
+              assert.isNull(err);
+              assert.equal(result['digits'], '123');
+              assert.equal(String(schema.pattern), String(/^\d+$/));
+              assert.equal(schema.message, 'digits only');
+            }
+          }
+        }
+      }
+    }
+  }
+}).addBatch({
+  "When using prompt": {
+    "the get() method": {
+      "with a simple string prompt": {
+        "that is a property name in prompt.properties": {
           "with a sync function validator (.conform)": {
             topic: function () {
               var that = this;
